@@ -1,1 +1,822 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>しゅうちゅうしてしゅうちょうを探せ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet">
+    <!-- Tone.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            background: #050814;
+            color: #fff;
+        }
+        /* 文字打ち込みカーソル */
+        @keyframes cursorBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        .typing-cursor::after {
+            content: '▌';
+            color: #fbbf24;
+            margin-left: 2px;
+            animation: cursorBlink 0.7s infinite;
+        }
+        /* 3Dドア開閉 */
+        .door-stage { perspective: 900px; }
+        .door-leaf-left {
+            transform-origin: left center;
+            animation: doorOpenLeft 1.5s ease-in-out forwards;
+        }
+        .door-leaf-right {
+            transform-origin: right center;
+            animation: doorOpenRight 1.5s ease-in-out forwards;
+        }
+        @keyframes doorOpenLeft {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(-108deg); }
+        }
+        @keyframes doorOpenRight {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(108deg); }
+        }
+        /* ボス浮遊 */
+        @keyframes bossFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-7px) scale(1.03); }
+        }
+        .boss-float { animation: bossFloat 3s ease-in-out infinite; }
+        /* 残り5秒の緊急赤枠 */
+        @keyframes urgentPulse {
+            0%, 100% { box-shadow: inset 0 0 0 0 rgba(244, 63, 94, 0); }
+            50% { box-shadow: inset 0 0 48px 10px rgba(244, 63, 94, 0.55); }
+        }
+        .urgent-vignette { animation: urgentPulse 0.65s ease-in-out infinite; }
+    </style>
+</head>
+<body class="h-[100dvh] w-screen overflow-hidden flex flex-col bg-slate-950 text-white">
 
+    <!-- ヘッダー -->
+    <header class="w-full h-14 px-3 sm:px-4 bg-slate-900/90 border-b border-white/10 flex items-center justify-between shrink-0 z-30">
+        <div class="flex items-center gap-2">
+            <span id="stageBadge" class="px-3 py-1 rounded-full bg-indigo-600 font-black text-sm tracking-wider">1</span>
+            <span id="modeBadge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-600/30 border border-emerald-400/50 text-emerald-200 font-black text-xs">イージー</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="soundBtn" type="button" class="text-sm px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 cursor-pointer">🔊</button>
+        </div>
+    </header>
+
+    <!-- メインエリア -->
+    <main id="mainArea" class="relative flex-1 w-full flex flex-col items-center justify-center overflow-hidden p-3 sm:p-5">
+
+        <!-- タイトル / スタート画面 -->
+        <div id="startScreen" class="w-full max-w-sm bg-slate-900/90 border border-white/15 rounded-3xl p-5 sm:p-6 flex flex-col items-center gap-4 text-center shadow-2xl z-20">
+            <p class="text-[11px] font-black tracking-[0.28em] text-amber-300">SHUCHOU MANSION</p>
+            <h1 class="text-2xl sm:text-3xl font-black leading-tight tracking-wide">
+                しゅうちゅうして<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-rose-400 to-purple-400">しゅうちょう</span>を探せ
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                攫われた姫を救い出せ！<br>
+                まぎらわしい文字の中から「<span class="text-emerald-300 font-black">しゅうちょう</span>」だけを見抜こう。
+            </p>
+            <!-- 埋め込みチュートリアルデモ -->
+            <div class="relative w-full bg-slate-950 border border-sky-400/35 rounded-2xl p-2.5 flex flex-col gap-2 overflow-hidden">
+                <div class="flex items-center justify-between text-[10px] font-black px-1">
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-600/30 border border-emerald-400/50 text-emerald-200">DEMO</span>
+                    <span class="text-amber-300">⏱ 10.0s</span>
+                    <span id="demoLives" class="text-rose-400 tracking-tight">❤❤❤</span>
+                </div>
+                <div class="relative grid grid-cols-2 gap-1.5 py-0.5">
+                    <div id="demoCell0" class="aspect-[16/7] rounded-lg bg-slate-800 border-2 border-white/15 flex items-center justify-center text-[11px] font-black text-white whitespace-nowrap transition-all duration-200">しゅうちゅう</div>
+                    <div id="demoCell1" class="aspect-[16/7] rounded-lg bg-slate-800 border-2 border-white/15 flex items-center justify-center text-[11px] font-black text-white whitespace-nowrap transition-all duration-200">しゅうちょう</div>
+                    <div id="demoCell2" class="aspect-[16/7] rounded-lg bg-slate-800 border-2 border-white/15 flex items-center justify-center text-[11px] font-black text-white whitespace-nowrap transition-all duration-200">しょうちょう</div>
+                    <div id="demoCell3" class="aspect-[16/7] rounded-lg bg-slate-800 border-2 border-white/15 flex items-center justify-center text-[11px] font-black text-white whitespace-nowrap transition-all duration-200">しょっちゅう</div>
+                    <div id="demoHand" class="pointer-events-none absolute text-2xl drop-shadow-[0_4px_10px_rgba(0,0,0,0.8)] transition-all duration-500 ease-in-out z-20" style="left: 45%; top: 45%; opacity: 0;">👆</div>
+                    <div id="demoMark" class="pointer-events-none hidden absolute inset-0 flex items-center justify-center text-5xl font-black z-10 drop-shadow-[0_0_20px_rgba(0,0,0,0.9)]"></div>
+                </div>
+                <div class="w-full min-h-[2rem] bg-black/70 border border-white/10 rounded-lg px-2 py-1 flex items-center justify-center text-center">
+                    <p id="demoCaption" class="text-[11px] font-black text-amber-200 leading-snug"></p>
+                </div>
+            </div>
+            <!-- 難易度選択 -->
+            <div class="w-full grid grid-cols-3 gap-2">
+                <button type="button" data-diff="easy" class="diff-btn py-2.5 rounded-xl border-2 border-emerald-400 bg-emerald-600/30 font-black text-xs sm:text-sm text-emerald-200 transition cursor-pointer">
+                    イージー<br><span class="text-[10px] font-bold opacity-80">全5面</span>
+                </button>
+                <button type="button" data-diff="normal" class="diff-btn py-2.5 rounded-xl border border-white/15 bg-slate-800 font-black text-xs sm:text-sm text-slate-300 transition cursor-pointer">
+                    ノーマル<br><span class="text-[10px] font-bold opacity-80">全5面</span>
+                </button>
+                <button type="button" data-diff="hard" class="diff-btn py-2.5 rounded-xl border border-white/15 bg-slate-800 font-black text-xs sm:text-sm text-slate-300 transition cursor-pointer">
+                    ハード<br><span class="text-[10px] font-bold opacity-80">全5面</span>
+                </button>
+            </div>
+            <button id="startBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-rose-600 hover:brightness-110 font-black text-lg tracking-wider shadow-lg active:scale-95 transition cursor-pointer">
+                館へ向かう
+            </button>
+        </div>
+
+        <!-- ストーリー演出エリア -->
+        <div id="storyScreen" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center px-5 py-6 text-center gap-4 bg-gradient-to-br from-slate-950 via-indigo-950 to-purple-950">
+            <span id="storyBadge" class="text-[11px] font-black tracking-[0.25em] text-rose-400 uppercase"></span>
+            <p id="storySub" class="text-xs font-bold tracking-[0.2em] text-amber-300/90 uppercase"></p>
+            <div id="storyArt" class="w-52 h-52 sm:w-60 sm:h-60 flex items-center justify-center drop-shadow-[0_0_24px_rgba(0,0,0,0.85)]"></div>
+            <div id="storySpeaker" class="text-xs font-black tracking-widest px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-amber-200"></div>
+            <div id="storyBox" class="w-full max-w-md min-h-[5.2rem] bg-black/65 backdrop-blur-sm px-5 py-4 rounded-2xl border border-white/15 flex items-center justify-center">
+                <p id="storyText" class="text-base sm:text-lg font-black text-white leading-relaxed text-left w-full"></p>
+            </div>
+        </div>
+
+        <!-- ゲームプレイ画面 -->
+        <div id="gameScreen" class="hidden relative w-full max-w-xl h-full flex flex-col items-center justify-between py-1 sm:py-2 z-10">
+            <!-- ステータスバー -->
+            <div class="w-full flex items-center justify-between px-3 py-2 rounded-2xl bg-slate-900/80 border border-white/10 font-black text-xs sm:text-sm shrink-0">
+                <div>残り時間 <span id="timeDisplay" class="text-amber-300 text-base">10.0</span>s</div>
+                <div id="livesDisplay" class="text-rose-400 tracking-tight text-base">❤❤❤</div>
+            </div>
+
+            <!-- 文字グリッド -->
+            <div id="gridWrap" class="relative w-full flex-1 my-2 flex items-center justify-center overflow-y-auto overflow-x-hidden">
+                <div id="wordGrid" class="w-full h-full max-h-[68vh] grid gap-1.5 sm:gap-2 transition-all duration-200"></div>
+                <!-- ○×フィードバック -->
+                <div id="feedbackMark" class="pointer-events-none hidden absolute inset-0 flex items-center justify-center text-8xl font-black drop-shadow-[0_0_24px_rgba(0,0,0,0.9)] z-20"></div>
+            </div>
+
+            <!-- カウントダウン & 目標表示 -->
+            <div id="countdownOverlay" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center gap-4 text-center p-6 z-30">
+                <div id="missionBrief" class="flex flex-col items-center gap-3">
+                    <p class="text-xs font-black tracking-[0.25em] text-amber-300">MISSION</p>
+                    <p id="missionText" class="text-2xl sm:text-3xl font-black leading-relaxed text-white"></p>
+                </div>
+                <div id="countdownNum" class="invisible h-24 sm:h-28 flex items-center justify-center text-7xl sm:text-8xl font-black text-amber-300 drop-shadow-[0_0_30px_rgba(251,191,36,0.8)]">3</div>
+            </div>
+        </div>
+
+        <!-- 結果画面（クリア / ゲームオーバー） -->
+        <div id="resultScreen" class="hidden w-full max-w-sm bg-slate-900/95 border border-white/15 rounded-3xl p-6 flex flex-col items-center gap-4 text-center shadow-2xl z-30">
+            <p id="resultBadge" class="text-xs font-black tracking-[0.25em] text-amber-300"></p>
+            <h2 id="resultTitle" class="text-3xl font-black"></h2>
+            <p id="resultDesc" class="text-sm text-slate-300 leading-relaxed"></p>
+            <button id="resultPrimaryBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-rose-600 font-black text-base cursor-pointer"></button>
+            <button id="resultSecondaryBtn" type="button" class="hidden w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-white/15 font-black text-sm cursor-pointer">初めに戻る</button>
+        </div>
+
+    </main>
+
+    <script>
+        const TARGET_WORD = 'しゅうちょう';
+        const DISTRACTORS = ['しゅうちゅう', 'しょうちょう', 'しょうちゅう', 'しょっちゅう'];
+
+        const MANSION_SVG = `
+            <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="mg" cx="50%" cy="28%" r="35%">
+                        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+                        <stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+                <circle cx="150" cy="48" r="42" fill="url(#mg)"/>
+                <circle cx="150" cy="48" r="20" fill="#fef9c3"/>
+                <path d="M0 170 Q100 155 200 170 L200 200 L0 200 Z" fill="#090d16"/>
+                <rect x="45" y="95" width="110" height="75" fill="#1e1b4b" stroke="#4338ca" stroke-width="2"/>
+                <rect x="30" y="65" width="32" height="105" fill="#1e1b4b" stroke="#4338ca" stroke-width="2"/>
+                <polygon points="24,65 46,28 68,65" fill="#31102f" stroke="#7e22ce" stroke-width="2"/>
+                <rect x="138" y="65" width="32" height="105" fill="#1e1b4b" stroke="#4338ca" stroke-width="2"/>
+                <polygon points="132,65 154,28 176,65" fill="#31102f" stroke="#7e22ce" stroke-width="2"/>
+                <polygon points="62,95 100,45 138,95" fill="#31102f" stroke="#7e22ce" stroke-width="2"/>
+                <rect x="75" y="108" width="14" height="20" rx="2" fill="#f59e0b"/>
+                <rect x="111" y="108" width="14" height="20" rx="2" fill="#f59e0b"/>
+                <path d="M84 170 L84 142 Q100 126 116 142 L116 170 Z" fill="#0f0720" stroke="#9333ea" stroke-width="2"/>
+            </svg>
+        `;
+
+        const DOOR_OPEN_HTML = `
+            <div class="door-stage relative w-44 h-52 mx-auto rounded-t-3xl overflow-hidden border-4 border-amber-500/60 bg-amber-100/10 shadow-[0_0_30px_rgba(251,191,36,0.3)] flex">
+                <div class="door-leaf-left w-1/2 h-full bg-gradient-to-br from-slate-800 via-indigo-950 to-slate-900 border-r border-amber-500/40 flex items-center justify-end pr-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                </div>
+                <div class="door-leaf-right w-1/2 h-full bg-gradient-to-bl from-slate-800 via-indigo-950 to-slate-900 border-l border-amber-500/40 flex items-center justify-start pl-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                </div>
+            </div>
+        `;
+
+        const PRINCESS_SOS_SVG = `
+            <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <rect x="30" y="20" width="140" height="160" rx="12" fill="#1e1b4b" stroke="#64748b" stroke-width="5"/>
+                <circle cx="100" cy="88" r="24" fill="#fde68a"/>
+                <path d="M72 86 Q100 45 128 86 Q128 118 114 118 L86 118 Q72 118 72 86 Z" fill="#f59e0b"/>
+                <circle cx="100" cy="88" r="19" fill="#fed7aa"/>
+                <circle cx="93" cy="88" r="2.8" fill="#0f172a"/>
+                <circle cx="107" cy="88" r="2.8" fill="#0f172a"/>
+                <ellipse cx="100" cy="98" rx="4" ry="5" fill="#e11d48"/>
+                <path d="M68 170 L82 115 L118 115 L132 170 Z" fill="#f472b6"/>
+                <line x1="60" y1="20" x2="60" y2="180" stroke="#94a3b8" stroke-width="6"/>
+                <line x1="100" y1="20" x2="100" y2="180" stroke="#94a3b8" stroke-width="6"/>
+                <line x1="140" y1="20" x2="140" y2="180" stroke="#94a3b8" stroke-width="6"/>
+            </svg>
+        `;
+
+        const PRINCESS_HAPPY_SVG = `
+            <svg viewBox="0 0 200 200" class="w-full h-full boss-float" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="100" cy="100" r="82" fill="rgba(251,191,36,0.22)"/>
+                <polygon points="82,58 92,38 100,52 108,38 118,58" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                <path d="M68 88 Q100 44 132 88 Q132 126 116 126 L84 126 Q68 126 68 88 Z" fill="#f59e0b"/>
+                <circle cx="100" cy="90" r="21" fill="#fed7aa"/>
+                <circle cx="92" cy="88" r="2.8" fill="#0f172a"/>
+                <circle cx="108" cy="88" r="2.8" fill="#0f172a"/>
+                <path d="M92 98 Q100 106 108 98" fill="none" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/>
+                <path d="M60 176 L80 116 L120 116 L140 176 Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="2"/>
+            </svg>
+        `;
+
+        function getBossProfile(actualStage, isHard) {
+            const normalProfiles = [
+                { name: '老執事 クロウ', color: '#334155', accent: '#a855f7', line: '君は本当に、しゅうちょうを見つけられるか？', isFinal: false },
+                { name: '令嬢 エリザ', color: '#4c1d95', accent: '#f472b6', line: 'あら、迷い込んだの？お仕置きしちゃうわよ！', isFinal: false },
+                { name: '少年 レオ', color: '#1e3a8a', accent: '#38bdf8', line: 'ぼくの見つけたしゅうちょう、奪えるかな！', isFinal: false },
+                { name: '魔女 モルガナ', color: '#3b0764', accent: '#c084fc', line: 'ふふふ…目が回るまで惑わしてあげよう！', isFinal: false },
+                { name: '館の主 しゅうちょう卿', color: '#18181b', accent: '#facc15', line: '私が真のしゅうちょうだ！全てを賭けて挑め！', isFinal: true },
+                { name: '司書 ユリウス', color: '#064e3b', accent: '#34d399', line: '数多の偽文字から真実を見抜けるか？', isFinal: false },
+                { name: '双子 アル＆ベル', color: '#1e293b', accent: '#22d3ee', line: 'ふたりがかりなら負けないよ！', isFinal: false },
+                { name: '古参騎士 ガウェイン', color: '#3f3f46', accent: '#eab308', line: 'お前の進撃も、そろそろ終わりだ！', isFinal: false },
+                { name: '宰相 ゼクス', color: '#450a0a', accent: '#f87171', line: 'よくここまで来た…だがここが終着点だ！', isFinal: false },
+                { name: '館の主 しゅうちょう卿', color: '#18181b', accent: '#facc15', line: '私が真のしゅうちょうだ！全てを賭けて挑め！', isFinal: true }
+            ];
+            const hardProfiles = [
+                { name: '影法師 ノワール', color: '#0f172a', accent: '#6366f1', line: '闇に紛れたしゅうちょう…見抜けるかな？', isFinal: false },
+                { name: '時計師 ゼノ', color: '#451a03', accent: '#f59e0b', line: '秒針が刻むたびに、君の目は曇っていく！', isFinal: false },
+                { name: '氷の道化師 フリーズ', color: '#083344', accent: '#38bdf8', line: '凍てつく偽文字の迷宮へようこそ！', isFinal: false },
+                { name: '錬金術師 ヴェルム', color: '#1a2e05', accent: '#a3e635', line: '究極の偽物たちを調合しておいたぞ！', isFinal: false },
+                { name: '館の主 しゅうちょう卿', color: '#18181b', accent: '#facc15', line: '私が真のしゅうちょうだ！全てを賭けて挑め！', isFinal: true }
+            ];
+            const profiles = isHard ? hardProfiles : normalProfiles;
+            const idx = Math.min(Math.max(actualStage - 1, 0), profiles.length - 1);
+            const p = profiles[idx];
+            const crown = p.isFinal ? `<polygon points="62,56 76,22 92,44 100,12 108,44 124,22 138,56" fill="#facc15" stroke="#b45309" stroke-width="2.5"/>` : `<rect x="74" y="28" width="52" height="22" rx="6" fill="${p.accent}" opacity="0.85"/>`;
+            const wings = p.isFinal ? `<path d="M10 100 Q50 30 90 110 Q40 120 10 100 Z" fill="#991b1b" opacity="0.85"/><path d="M190 100 Q150 30 110 110 Q160 120 190 100 Z" fill="#991b1b" opacity="0.85"/>` : '';
+            const svg = `
+                <svg viewBox="0 0 200 200" class="w-full h-full boss-float" xmlns="http://www.w3.org/2000/svg">
+                    ${wings}
+                    <path d="M36 188 Q100 102 164 188 Z" fill="${p.color}" stroke="${p.accent}" stroke-width="3"/>
+                    <ellipse cx="100" cy="88" rx="${p.isFinal ? 38 : 31}" ry="${p.isFinal ? 42 : 35}" fill="#e2e8f0" stroke="${p.accent}" stroke-width="2.5"/>
+                    ${crown}
+                    <circle cx="86" cy="86" r="${p.isFinal ? 6 : 4.5}" fill="${p.isFinal ? '#ef4444' : '#0f172a'}"/>
+                    <circle cx="114" cy="86" r="${p.isFinal ? 6 : 4.5}" fill="${p.isFinal ? '#ef4444' : '#0f172a'}"/>
+                    <path d="M84 108 Q100 ${isHard ? 98 : 118} 116 108" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+            `;
+            return { ...p, svg };
+        }
+
+        const BOSS_DEFEAT_LINES = [
+            'ぐぬぬ…老いのせいか、見抜かれたか…。',
+            'くっ…こんなはずじゃなかったのに！',
+            '参ったよ…君の目は本物だ！',
+            'ふふっ、大したものね…先へ進みなさい。',
+            'まさか…この私が敗れるとは…！',
+            '私の記録を超えたか…驚くべき集中力だ。',
+            'うわぁ〜ん、負けちゃったよ！',
+            'お見事…我が誇りにかけて道を開けよう。',
+            'ばかな…私の罠を見破るとは…！',
+            'まさか…この私が敗れるとは…！'
+        ];
+        const HARD_BOSS_DEFEAT_LINES = [
+            '影を見破るとは…只者ではないな。',
+            '時計が…止まってしまったか…。',
+            'くっ、僕の氷のトリックが溶かされた！',
+            '見事だ…真のしゅうちょうは渡すしかない。',
+            'まさか…この私が敗れるとは…！'
+        ];
+        const HERO_ADVANCE_LINES = [
+            'よし、突破した！次の部屋へ行くぞ！',
+            'まだだ…姫が待っている！',
+            '少しずつ館の奥が見えてきたぞ！',
+            '集中を切らすな…次も必ず見つける！',
+            'どんな罠が来ても負けない！',
+            'あと少し…必ず助け出す！',
+            '迷っている暇はない、先へ急ごう！',
+            'いよいよ終盤だ…覚悟はできている！',
+            '次が最後かもしれない…全力で行く！',
+            'やった…！これで姫を助けられる！'
+        ];
+
+        // サウンドマネージャー（Tone.js・不快なドローン音なし）
+        class SoundManager {
+            constructor() {
+                this.enabled = true;
+                this.initialized = false;
+                this.bgmLoop = null;
+                this.bgmMode = null;
+            }
+            async init() {
+                if (this.initialized) return;
+                try {
+                    await Tone.start();
+                    this.synth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' } }).toDestination();
+                    this.synth.volume.value = -10;
+                    this.tick = new Tone.MembraneSynth({
+                        pitchDecay: 0.01,
+                        octaves: 2,
+                        envelope: { attack: 0.001, decay: 0.03, sustain: 0 }
+                    }).toDestination();
+                    this.tick.volume.value = -22;
+                    this.melody = new Tone.Synth({ oscillator: { type: 'triangle' }, envelope: { attack: 0.01, decay: 0.25, sustain: 0.1, release: 0.5 } }).toDestination();
+                    this.melody.volume.value = -13;
+                    this.initialized = true;
+                } catch (e) { console.warn(e); }
+            }
+            stopBgm() {
+                if (this.bgmLoop) { this.bgmLoop.stop(); this.bgmLoop.dispose(); this.bgmLoop = null; }
+                try { Tone.Transport.stop(); } catch (e) {}
+                this.bgmMode = null;
+            }
+            setBgm(mode) {
+                if (!this.enabled || !this.initialized) return;
+                if (this.bgmMode === mode) return;
+                this.stopBgm();
+                this.bgmMode = mode;
+
+                let seq, bpm, dur;
+                if (mode === 'story') {
+                    bpm = 78; dur = '8n';
+                    seq = [
+                        'E4', 'G4', 'F#4', 'E4', 'B3', null, 'C4', 'B3',
+                        'E4', 'G4', 'A4', 'G4', 'F#4', 'E4', 'D#4', null,
+                        'E4', 'B4', 'A4', 'G4', 'F#4', null, 'G4', 'F#4',
+                        'E4', 'D#4', 'C4', 'B3', 'B3', null, null, null
+                    ];
+                } else if (mode === 'ending') {
+                    bpm = 96; dur = '8n';
+                    seq = [
+                        'C5', 'E5', 'G5', 'C6', 'B5', 'G5', 'E5', null,
+                        'F5', 'A5', 'C6', 'A5', 'G5', 'E5', 'C5', null,
+                        'D5', 'F5', 'A5', 'D6', 'C6', 'A5', 'F5', null,
+                        'G5', 'B5', 'D6', 'B5', 'C6', null, null, null
+                    ];
+                } else if (mode === 'boss') {
+                    bpm = 148; dur = '16n';
+                    seq = ['C4','Eb4','G4','C5','G4','Eb4','B3','D4','G4','B4','G4','D4','Ab3','C4','F4','Ab4'];
+                } else {
+                    bpm = 132; dur = '8n';
+                    seq = ['A4','C5','E5','A4','G4','B4','D5','G4','F4','A4','C5','F4','E4','G#4','B4','E4'];
+                }
+                Tone.Transport.bpm.value = bpm;
+                let step = 0;
+                this.bgmLoop = new Tone.Loop((time) => {
+                    if (!this.enabled) return;
+                    const note = seq[step % seq.length];
+                    if (note) this.melody.triggerAttackRelease(note, dur, time, 0.7);
+                    step++;
+                }, dur).start(0);
+                Tone.Transport.start();
+            }
+            playTypeTick() { if (this.enabled && this.initialized) this.tick.triggerAttackRelease('C5', '64n'); }
+            playDoor() { if (this.enabled && this.initialized) this.synth.triggerAttackRelease(['G2', 'D3'], '2n'); }
+            playBossAppear() { if (this.enabled && this.initialized) this.synth.triggerAttackRelease(['C2', 'F#2', 'C3', 'Eb3'], '2n'); }
+            playCorrect() { if (this.enabled && this.initialized) this.synth.triggerAttackRelease(['C5', 'E5', 'G5'], '16n'); }
+            playWrong() { if (this.enabled && this.initialized) this.synth.triggerAttackRelease(['C3', 'Db3'], '8n'); }
+            playCountdown(isGo) { if (this.enabled && this.initialized) this.synth.triggerAttackRelease(isGo ? 'C5' : 'G4', '16n'); }
+            playUrgentTick() { if (this.enabled && this.initialized) this.tick.triggerAttackRelease('G4', '32n'); }
+        }
+        const sound = new SoundManager();
+
+        // DOM
+        const stageBadge = document.getElementById('stageBadge');
+        const modeBadge = document.getElementById('modeBadge');
+        const soundBtn = document.getElementById('soundBtn');
+        const mainArea = document.getElementById('mainArea');
+        const startScreen = document.getElementById('startScreen');
+        const startBtn = document.getElementById('startBtn');
+        const diffBtns = document.querySelectorAll('.diff-btn');
+        const storyScreen = document.getElementById('storyScreen');
+        const storyBadge = document.getElementById('storyBadge');
+        const storySub = document.getElementById('storySub');
+        const storyArt = document.getElementById('storyArt');
+        const storySpeaker = document.getElementById('storySpeaker');
+        const storyBox = document.getElementById('storyBox');
+        const storyText = document.getElementById('storyText');
+        const gameScreen = document.getElementById('gameScreen');
+        const wordGrid = document.getElementById('wordGrid');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const livesDisplay = document.getElementById('livesDisplay');
+        const feedbackMark = document.getElementById('feedbackMark');
+        const countdownOverlay = document.getElementById('countdownOverlay');
+        const missionBrief = document.getElementById('missionBrief');
+        const missionText = document.getElementById('missionText');
+        const countdownNum = document.getElementById('countdownNum');
+        const resultScreen = document.getElementById('resultScreen');
+        const resultBadge = document.getElementById('resultBadge');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultDesc = document.getElementById('resultDesc');
+        const resultPrimaryBtn = document.getElementById('resultPrimaryBtn');
+        const resultSecondaryBtn = document.getElementById('resultSecondaryBtn');
+
+        // 状態
+        let currentDifficulty = 'easy';
+        let currentStage = 1;
+        let maxStage = 5;
+        let isHard = false;
+        let lives = 3;
+        let timeLeft = 10;
+        let totalTargets = 1;
+        let foundTargets = 0;
+        let isPlaying = false;
+        let timerId = null;
+        let typingTimer = null;
+        let sceneNextTimer = null;
+        let countdownDelayTimer = null;
+        let countdownInterval = null;
+
+        function getDifficultyLabel(d) {
+            return d === 'hard' ? 'ハード' : (d === 'normal' ? 'ノーマル' : 'イージー');
+        }
+        function getActualStageNum(stageNum) {
+            return currentDifficulty === 'normal' ? stageNum + 5 : stageNum;
+        }
+        function clearAllTimers() {
+            if (timerId) { clearInterval(timerId); timerId = null; }
+            if (typingTimer) { clearInterval(typingTimer); typingTimer = null; }
+            if (sceneNextTimer) { clearTimeout(sceneNextTimer); sceneNextTimer = null; }
+            if (countdownDelayTimer) { clearTimeout(countdownDelayTimer); countdownDelayTimer = null; }
+            if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+        }
+        function updateLivesUI() {
+            livesDisplay.textContent = '❤'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+        }
+        function updateDiffButtons() {
+            diffBtns.forEach(btn => {
+                const d = btn.dataset.diff;
+                if (d === currentDifficulty) {
+                    if (d === 'easy') btn.className = 'diff-btn py-2.5 rounded-xl border-2 border-emerald-400 bg-emerald-600/30 font-black text-xs sm:text-sm text-emerald-200 transition cursor-pointer';
+                    else if (d === 'normal') btn.className = 'diff-btn py-2.5 rounded-xl border-2 border-amber-400 bg-amber-600/30 font-black text-xs sm:text-sm text-amber-200 transition cursor-pointer';
+                    else btn.className = 'diff-btn py-2.5 rounded-xl border-2 border-rose-400 bg-rose-600/30 font-black text-xs sm:text-sm text-rose-200 transition cursor-pointer';
+                } else {
+                    btn.className = 'diff-btn py-2.5 rounded-xl border border-white/15 bg-slate-800 font-black text-xs sm:text-sm text-slate-300 transition cursor-pointer';
+                }
+            });
+        }
+        diffBtns.forEach(btn => btn.addEventListener('click', () => { currentDifficulty = btn.dataset.diff; updateDiffButtons(); }));
+
+        function playScenes(scenes, onDone) {
+            storyScreen.classList.remove('hidden');
+            let idx = 0;
+            const run = () => {
+                if (idx >= scenes.length) {
+                    storyScreen.classList.add('hidden');
+                    onDone();
+                    return;
+                }
+                const s = scenes[idx++];
+                storyBadge.textContent = s.badge || '';
+                storySub.textContent = s.sub || '';
+                storyArt.innerHTML = s.art || '';
+                if (s.door) {
+                    sound.setBgm('story');
+                    sound.playDoor();
+                    storySpeaker.classList.add('hidden');
+                    storyBox.classList.add('hidden');
+                    sceneNextTimer = setTimeout(run, s.afterPause || 1500);
+                    return;
+                }
+                sound.setBgm(s.bgm || (s.isFinal ? 'boss' : 'story'));
+                if (s.isFinal) sound.playBossAppear();
+                storySpeaker.classList.remove('hidden');
+                storyBox.classList.remove('hidden');
+                storySpeaker.textContent = s.speaker || '';
+                storyText.textContent = '';
+                storyText.classList.add('typing-cursor');
+                let ci = 0;
+                const txt = s.text || '';
+                typingTimer = setInterval(() => {
+                    if (ci < txt.length) {
+                        const ch = txt[ci++];
+                        storyText.textContent += ch;
+                        if (ch !== '…' && ch !== '、' && ch !== '。') sound.playTypeTick();
+                    } else {
+                        clearInterval(typingTimer);
+                        typingTimer = null;
+                        storyText.classList.remove('typing-cursor');
+                        sceneNextTimer = setTimeout(run, s.afterPause || 1200);
+                    }
+                }, s.charDelay || 65);
+            };
+            run();
+        }
+
+        function buildGrid() {
+            const actual = getActualStageNum(currentStage);
+            const normalLayouts = [
+                { c: 2, r: 2 }, { c: 2, r: 3 }, { c: 3, r: 3 }, { c: 3, r: 4 }, { c: 4, r: 4 },
+                { c: 4, r: 5 }, { c: 4, r: 6 }, { c: 4, r: 7 }, { c: 4, r: 8 }, { c: 4, r: 9 }
+            ];
+            const hardLayouts = [
+                { c: 4, r: 10 }, { c: 4, r: 11 }, { c: 4, r: 12 }, { c: 4, r: 13 }, { c: 4, r: 14 }
+            ];
+            const layout = (isHard ? hardLayouts : normalLayouts)[Math.min(actual - 1, isHard ? 4 : 9)];
+            const totalCells = layout.c * layout.r;
+            totalTargets = isHard ? Math.min(10 + actual, totalCells - 1) : Math.min(actual, totalCells - 1);
+            foundTargets = 0;
+
+            const items = [];
+            for (let i = 0; i < totalTargets; i++) items.push(TARGET_WORD);
+            while (items.length < totalCells) items.push(DISTRACTORS[Math.floor(Math.random() * DISTRACTORS.length)]);
+            for (let i = items.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [items[i], items[j]] = [items[j], items[i]];
+            }
+
+            wordGrid.innerHTML = '';
+            wordGrid.style.gridTemplateColumns = `repeat(${layout.c}, minmax(0, 1fr))`;
+            wordGrid.classList.remove('opacity-0', 'scale-95');
+            const fontSizeClass = layout.c <= 2 ? 'text-lg sm:text-2xl'
+                : layout.c === 3 ? 'text-base sm:text-lg'
+                : 'text-[13px] sm:text-sm';
+            items.forEach((word) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.fontSize = fontSizeClass;
+                btn.className = `relative rounded-xl bg-slate-800/95 md:hover:bg-slate-700 border border-white/15 flex items-center justify-center font-black text-white ${fontSizeClass} whitespace-nowrap overflow-hidden px-0.5 active:scale-95 cursor-pointer`;
+                const span = document.createElement('span');
+                span.textContent = word;
+                btn.appendChild(span);
+                btn.addEventListener('pointerdown', () => btn.blur(), { passive: true });
+                btn.addEventListener('click', () => handleCellClick(btn, word));
+                wordGrid.appendChild(btn);
+            });
+        }
+
+        function showMark(isOk) {
+            feedbackMark.textContent = isOk ? '○' : '×';
+            feedbackMark.className = `pointer-events-none absolute inset-0 flex items-center justify-center text-8xl font-black drop-shadow-[0_0_24px_rgba(0,0,0,0.9)] z-20 ${isOk ? 'text-emerald-400' : 'text-rose-500'}`;
+            setTimeout(() => feedbackMark.classList.add('hidden'), 280);
+        }
+
+        function handleCellClick(btn, word) {
+            if (!isPlaying || btn.dataset.done === '1') return;
+            btn.blur();
+            const fs = btn.dataset.fontSize || 'text-xs';
+            if (word === TARGET_WORD) {
+                btn.dataset.done = '1';
+                foundTargets++;
+                sound.playCorrect();
+                btn.className = `relative rounded-xl bg-emerald-600/45 border-2 border-emerald-400 flex items-center justify-center font-black text-emerald-100 ${fs} whitespace-nowrap overflow-hidden px-0.5 opacity-75 cursor-default`;
+                showMark(true);
+                if (foundTargets >= totalTargets) {
+                    clearAllTimers();
+                    isPlaying = false;
+                    mainArea.classList.remove('urgent-vignette');
+                    setTimeout(handleStageClear, 350);
+                }
+            } else {
+                btn.dataset.done = '1';
+                lives--;
+                updateLivesUI();
+                sound.playWrong();
+                showMark(false);
+                btn.className = `relative rounded-xl bg-rose-950/75 border-2 border-rose-500 flex items-center justify-center font-black text-rose-200 ${fs} whitespace-nowrap overflow-hidden px-0.5 opacity-80 cursor-default`;
+                const cross = document.createElement('span');
+                cross.textContent = '×';
+                cross.className = 'pointer-events-none absolute top-0.5 right-1 text-[10px] sm:text-xs font-black text-rose-400 leading-none';
+                btn.appendChild(cross);
+                if (lives <= 0) {
+                    clearAllTimers();
+                    isPlaying = false;
+                    mainArea.classList.remove('urgent-vignette');
+                    triggerGameOver('GAME OVER', 'ライフがなくなってしまった！');
+                }
+            }
+        }
+
+        function runCountdown(done) {
+            missionBrief.classList.remove('hidden');
+            missionText.innerHTML = `<span class="text-amber-300">${Math.round(timeLeft)}秒</span>以内に<br>「<span class="text-emerald-300">しゅうちょう</span>」を<span class="text-amber-300">${totalTargets}個</span>探せ！`;
+            countdownNum.classList.add('invisible');
+            countdownOverlay.classList.remove('hidden');
+            countdownDelayTimer = setTimeout(() => {
+                countdownDelayTimer = null;
+                countdownNum.classList.remove('invisible');
+                let c = 3;
+                countdownNum.textContent = String(c);
+                sound.playCountdown(false);
+                countdownInterval = setInterval(() => {
+                    c--;
+                    if (c > 0) {
+                        countdownNum.textContent = String(c);
+                        sound.playCountdown(false);
+                    } else {
+                        clearInterval(countdownInterval);
+                        countdownInterval = null;
+                        sound.playCountdown(true);
+                        countdownOverlay.classList.add('hidden');
+                        done();
+                    }
+                }, 650);
+            }, 900);
+        }
+
+        function startStage(stageNum, withIntro) {
+            currentStage = stageNum;
+            const actual = getActualStageNum(stageNum);
+            stageBadge.textContent = String(stageNum);
+            stageBadge.className = stageNum === maxStage
+                ? 'px-3 py-1 rounded-full bg-gradient-to-r from-red-600 to-amber-500 font-black text-sm tracking-wider'
+                : 'px-3 py-1 rounded-full bg-indigo-600 font-black text-sm tracking-wider';
+            modeBadge.textContent = getDifficultyLabel(currentDifficulty);
+            modeBadge.classList.remove('hidden');
+
+            if (currentDifficulty === 'hard') {
+                timeLeft = 30 + (stageNum - 1) * 5;
+            } else if (currentDifficulty === 'normal') {
+                timeLeft = 15 + (stageNum - 1) * 2;
+            } else {
+                timeLeft = 10 + (stageNum - 1) * 1;
+            }
+            timeDisplay.textContent = timeLeft.toFixed(1);
+            timeDisplay.className = 'text-amber-300 text-base';
+            mainArea.classList.remove('urgent-vignette');
+
+            const begin = () => {
+                gameScreen.classList.remove('hidden');
+                buildGrid();
+                runCountdown(() => {
+                    isPlaying = true;
+                    let lastSec = 6;
+                    sound.setBgm(stageNum === maxStage ? 'boss' : 'play');
+                    timerId = setInterval(() => {
+                        timeLeft = Math.max(0, timeLeft - 0.1);
+                        timeDisplay.textContent = timeLeft.toFixed(1);
+                        if (timeLeft <= 5.0 && timeLeft > 0) {
+                            timeDisplay.className = 'text-rose-500 text-lg animate-pulse';
+                            mainArea.classList.add('urgent-vignette');
+                            const cur = Math.ceil(timeLeft);
+                            if (cur < lastSec) { lastSec = cur; sound.playUrgentTick(); }
+                        }
+                        if (timeLeft <= 0) {
+                            clearAllTimers();
+                            isPlaying = false;
+                            mainArea.classList.remove('urgent-vignette');
+                            triggerGameOver('TIME UP', '時間切れ！');
+                        }
+                    }, 100);
+                });
+            };
+
+            if (withIntro) {
+                gameScreen.classList.add('hidden');
+                const boss = getBossProfile(actual, isHard);
+                playScenes([
+                    { badge: '● PROLOGUE', sub: 'しゅうちょうの館', speaker: '主人公', text: 'ここが、しゅうちょうの館か。待っていろ姫よ、今すぐ助けに行く！', art: MANSION_SVG, charDelay: 60, afterPause: 1100 },
+                    { door: true, art: DOOR_OPEN_HTML, afterPause: 1450 },
+                    { badge: `● ROOM ${stageNum}`, sub: boss.name, speaker: boss.name, text: boss.line, art: boss.svg, isFinal: boss.isFinal, charDelay: 65, afterPause: 1300 }
+                ], begin);
+            } else {
+                begin();
+            }
+        }
+
+        function handleStageClear() {
+            const actual = getActualStageNum(currentStage);
+            if (currentStage < maxStage) {
+                const boss = getBossProfile(actual, isHard);
+                const nextBoss = getBossProfile(actual + 1, isHard);
+                const defeatLine = isHard ? HARD_BOSS_DEFEAT_LINES[actual - 1] : BOSS_DEFEAT_LINES[actual - 1];
+                playScenes([
+                    { badge: '● CLEAR', sub: boss.name, speaker: boss.name, text: defeatLine, art: boss.svg, charDelay: 60, afterPause: 1000 },
+                    { badge: '● HERO', sub: 'NEXT', speaker: '主人公', text: HERO_ADVANCE_LINES[actual - 1], art: MANSION_SVG, charDelay: 55, afterPause: 900 },
+                    { door: true, art: DOOR_OPEN_HTML, afterPause: 1450 },
+                    { badge: currentStage + 1 === maxStage ? '● FINAL BOSS' : `● ROOM ${currentStage + 1}`, sub: nextBoss.name, speaker: nextBoss.name, text: nextBoss.line, art: nextBoss.svg, isFinal: nextBoss.isFinal, charDelay: 65, afterPause: 1200 }
+                ], () => startStage(currentStage + 1, false));
+            } else {
+                playScenes([
+                    { badge: '● REUNION', sub: 'PRINCESS', speaker: '姫', text: '来てくれたのね！怖かったけど、絶対に助けに来てくれるって信じてたわ！', art: PRINCESS_HAPPY_SVG, bgm: 'ending', charDelay: 65, afterPause: 1300 },
+                    { badge: '● HERO', sub: 'HAPPY END', speaker: '主人公', text: '無事でよかった…！さあ、一緒に帰ろう！', art: PRINCESS_HAPPY_SVG, bgm: 'ending', charDelay: 65, afterPause: 1300 }
+                ], () => {
+                    sound.stopBgm();
+                    gameScreen.classList.add('hidden');
+                    resultScreen.classList.remove('hidden');
+                    resultBadge.textContent = 'ALL CLEAR';
+                    resultTitle.textContent = `${getDifficultyLabel(currentDifficulty)} クリア！`;
+                    resultDesc.textContent = 'すべての部屋を突破し、無事に姫を救い出しました！';
+                    resultPrimaryBtn.textContent = 'タイトルに戻る';
+                    resultSecondaryBtn.classList.add('hidden');
+                    resultPrimaryBtn.onclick = resetToTitle;
+                });
+            }
+        }
+
+        function triggerGameOver(badge, title) {
+            sound.stopBgm();
+            gameScreen.classList.add('hidden');
+            playScenes([
+                { badge: '● SOS', sub: 'PRINCESS', speaker: '姫', text: 'きゃあっ！早く助けてー！', art: PRINCESS_SOS_SVG, charDelay: 65, afterPause: 1200 }
+            ], () => {
+                resultScreen.classList.remove('hidden');
+                resultBadge.textContent = badge;
+                resultTitle.textContent = title;
+                resultDesc.textContent = 'もう一度この部屋に挑戦しますか？';
+                resultPrimaryBtn.textContent = 'コンティニュー';
+                resultSecondaryBtn.classList.remove('hidden');
+                resultPrimaryBtn.onclick = () => {
+                    resultScreen.classList.add('hidden');
+                    lives = 3;
+                    updateLivesUI();
+                    startStage(currentStage, false);
+                };
+                resultSecondaryBtn.onclick = resetToTitle;
+            });
+        }
+
+        function resetToTitle() {
+            clearAllTimers();
+            sound.stopBgm();
+            resultScreen.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            storyScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            modeBadge.classList.add('hidden');
+            startTutorialDemo();
+        }
+
+        // 動画風チュートリアル
+        let demoTimerIds = [];
+        let demoLoopActive = false;
+        function stopTutorialDemo() {
+            demoLoopActive = false;
+            demoTimerIds.forEach(id => clearTimeout(id));
+            demoTimerIds = [];
+        }
+        function startTutorialDemo() {
+            stopTutorialDemo();
+            demoLoopActive = true;
+            const schedule = (fn, ms) => demoTimerIds.push(setTimeout(() => { if (demoLoopActive) fn(); }, ms));
+            const runCycle = () => {
+                if (!demoLoopActive) return;
+                const hand = document.getElementById('demoHand');
+                const mark = document.getElementById('demoMark');
+                const caption = document.getElementById('demoCaption');
+                const demoLives = document.getElementById('demoLives');
+                const cell0 = document.getElementById('demoCell0');
+                const cell1 = document.getElementById('demoCell1');
+                demoLives.textContent = '❤❤❤';
+                mark.classList.add('hidden');
+                hand.style.transform = 'scale(1)';
+                [0,1,2,3].forEach(i => document.getElementById(`demoCell${i}`).className = 'aspect-[16/7] rounded-lg bg-slate-800 border-2 border-white/15 flex items-center justify-center text-[11px] font-black text-white whitespace-nowrap transition-all duration-200');
+                caption.innerHTML = '「<span class="text-emerald-300">しゅうちょう</span>」だけを探してタップ！';
+                hand.style.opacity = '1'; hand.style.left = '46%'; hand.style.top = '72%';
+                schedule(() => { hand.style.left = '72%'; hand.style.top = '28%'; caption.innerHTML = 'あっ！「<span class="text-emerald-300">しゅうちょう</span>」を発見！'; }, 1000);
+                schedule(() => {
+                    hand.style.transform = 'scale(0.8)';
+                    cell1.className = 'aspect-[16/7] rounded-lg bg-emerald-600/50 border-2 border-emerald-400 scale-95 flex items-center justify-center text-[11px] font-black text-white whitespace-nowrap transition-all duration-200';
+                    mark.textContent = '○';
+                    mark.className = 'pointer-events-none absolute inset-0 flex items-center justify-center text-5xl font-black text-emerald-400 z-10 drop-shadow-[0_0_20px_rgba(0,0,0,0.9)]';
+                    caption.innerHTML = '⭕ 正解！';
+                }, 1800);
+                schedule(() => { hand.style.transform = 'scale(1)'; mark.classList.add('hidden'); }, 2500);
+                schedule(() => { hand.style.left = '22%'; hand.style.top = '28%'; caption.innerHTML = '「<span class="text-rose-300">しゅうちゅう</span>」などのニセモノは…'; }, 3000);
+                schedule(() => {
+                    hand.style.transform = 'scale(0.8)';
+                    cell0.className = 'aspect-[16/7] rounded-lg bg-rose-600/50 border-2 border-rose-400 scale-95 flex items-center justify-center text-[11px] font-black text-white whitespace-nowrap transition-all duration-200';
+                    demoLives.textContent = '❤❤🖤';
+                    mark.textContent = '×';
+                    mark.className = 'pointer-events-none absolute inset-0 flex items-center justify-center text-5xl font-black text-rose-500 z-10 drop-shadow-[0_0_20px_rgba(0,0,0,0.9)]';
+                    caption.innerHTML = '❌ 不正解！ライフが減るので注意！';
+                }, 3900);
+                schedule(() => { hand.style.transform = 'scale(1)'; mark.classList.add('hidden'); }, 4600);
+                schedule(runCycle, 5500);
+            };
+            runCycle();
+        }
+
+        startBtn.addEventListener('click', async () => {
+            await sound.init();
+            stopTutorialDemo();
+            startScreen.classList.add('hidden');
+            lives = 3;
+            isHard = (currentDifficulty === 'hard');
+            maxStage = 5;
+            updateLivesUI();
+            startStage(1, true);
+        });
+
+        startTutorialDemo();
+
+        soundBtn.addEventListener('click', async () => {
+            await sound.init();
+            sound.enabled = !sound.enabled;
+            soundBtn.textContent = sound.enabled ? '🔊' : '🔇';
+            if (!sound.enabled) sound.stopBgm();
+            else if (isPlaying) sound.setBgm(currentStage === maxStage ? 'boss' : 'play');
+        });
+    </script>
+</body>
+</html>
