@@ -87,25 +87,31 @@
             </h1>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
                 攫われた姫を救い出せ！<br>
-                まぎらわしい文字の中から「<span class="text-emerald-300 font-black">しゅうちょう</span>」だけを見抜こう。
+                紛らわしい文字の中から<br>「<span class="text-emerald-300 font-black">しゅうちょう</span>」だけを見抜こう。
             </p>
             <!-- 埋め込みチュートリアルデモ -->
-            <div class="relative w-full bg-slate-950 border border-sky-400/35 rounded-2xl p-2.5 flex flex-col gap-2 overflow-hidden">
-                <div class="flex items-center justify-between text-[10px] font-black px-1">
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-600/30 border border-emerald-400/50 text-emerald-200">DEMO</span>
-                    <span class="text-amber-300">⏱ 10.0s</span>
-                    <span id="demoLives" class="text-rose-400 tracking-tight">❤❤❤</span>
+            <div id="demoBox" class="relative w-full bg-slate-950 border border-sky-400/35 rounded-2xl p-2.5 flex flex-col gap-2 overflow-hidden">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-black px-1">
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-600/30 border border-emerald-400/50 text-emerald-200 text-xs shrink-0">DEMO</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <span id="demoTimerArrow" class="invisible text-amber-300 font-black animate-bounce text-xl sm:text-2xl leading-none drop-shadow-[0_0_8px_rgba(251,191,36,0.9)]">➡</span>
+                        <span id="demoTimer" class="text-amber-300 text-sm sm:text-base tabular-nums min-w-[4.6rem] text-left">⏱ 10.0s</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <span id="demoLivesArrow" class="invisible text-rose-400 font-black animate-bounce text-xl sm:text-2xl leading-none drop-shadow-[0_0_8px_rgba(244,63,94,0.9)]">➡</span>
+                        <span id="demoLives" class="text-rose-400 text-sm sm:text-base inline-flex items-center justify-center gap-1.5 whitespace-nowrap"></span>
+                    </div>
                 </div>
                 <div class="relative grid grid-cols-2 gap-1.5 py-0.5">
-                    <div id="demoCell0" class="aspect-[16/7] rounded-lg bg-slate-800 border-2 border-white/15 flex items-center justify-center text-[11px] font-black text-white whitespace-nowrap transition-all duration-200">しゅうちゅう</div>
-                    <div id="demoCell1" class="aspect-[16/7] rounded-lg bg-slate-800 border-2 border-white/15 flex items-center justify-center text-[11px] font-black text-white whitespace-nowrap transition-all duration-200">しゅうちょう</div>
-                    <div id="demoCell2" class="aspect-[16/7] rounded-lg bg-slate-800 border-2 border-white/15 flex items-center justify-center text-[11px] font-black text-white whitespace-nowrap transition-all duration-200">しょうちょう</div>
-                    <div id="demoCell3" class="aspect-[16/7] rounded-lg bg-slate-800 border-2 border-white/15 flex items-center justify-center text-[11px] font-black text-white whitespace-nowrap transition-all duration-200">しょっちゅう</div>
+                    <div id="demoCell0" class="aspect-[16/7] rounded-lg bg-slate-800 border-2 border-white/15 flex items-center justify-center text-sm sm:text-base font-black text-white whitespace-nowrap overflow-hidden transition-all duration-200">しゅうちゅう</div>
+                    <div id="demoCell1" class="aspect-[16/7] rounded-lg bg-slate-800 border-2 border-white/15 flex items-center justify-center text-sm sm:text-base font-black text-white whitespace-nowrap overflow-hidden transition-all duration-200">しゅうちょう</div>
+                    <div id="demoCell2" class="aspect-[16/7] rounded-lg bg-slate-800 border-2 border-white/15 flex items-center justify-center text-sm sm:text-base font-black text-white whitespace-nowrap overflow-hidden transition-all duration-200">しょうちょう</div>
+                    <div id="demoCell3" class="aspect-[16/7] rounded-lg bg-slate-800 border-2 border-white/15 flex items-center justify-center text-sm sm:text-base font-black text-white whitespace-nowrap overflow-hidden transition-all duration-200">しょっちゅう</div>
                     <div id="demoHand" class="pointer-events-none absolute text-2xl drop-shadow-[0_4px_10px_rgba(0,0,0,0.8)] transition-all duration-500 ease-in-out z-20" style="left: 45%; top: 45%; opacity: 0;">👆</div>
                     <div id="demoMark" class="pointer-events-none hidden absolute inset-0 flex items-center justify-center text-5xl font-black z-10 drop-shadow-[0_0_20px_rgba(0,0,0,0.9)]"></div>
                 </div>
-                <div class="w-full min-h-[2rem] bg-black/70 border border-white/10 rounded-lg px-2 py-1 flex items-center justify-center text-center">
-                    <p id="demoCaption" class="text-[11px] font-black text-amber-200 leading-snug"></p>
+                <div class="w-full h-[3.75rem] bg-black/70 border border-white/10 rounded-lg px-2.5 py-1.5 flex items-center justify-center text-center overflow-hidden">
+                    <p id="demoCaption" class="text-xs sm:text-sm font-black text-amber-200 leading-snug"></p>
                 </div>
             </div>
             <!-- 難易度選択 -->
@@ -129,9 +135,9 @@
         <div id="storyScreen" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center px-5 py-6 text-center gap-4 bg-gradient-to-br from-slate-950 via-indigo-950 to-purple-950">
             <span id="storyBadge" class="text-[11px] font-black tracking-[0.25em] text-rose-400 uppercase"></span>
             <p id="storySub" class="text-xs font-bold tracking-[0.2em] text-amber-300/90 uppercase"></p>
-            <div id="storyArt" class="w-52 h-52 sm:w-60 sm:h-60 flex items-center justify-center drop-shadow-[0_0_24px_rgba(0,0,0,0.85)]"></div>
-            <div id="storySpeaker" class="text-xs font-black tracking-widest px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-amber-200"></div>
-            <div id="storyBox" class="w-full max-w-md min-h-[5.2rem] bg-black/65 backdrop-blur-sm px-5 py-4 rounded-2xl border border-white/15 flex items-center justify-center">
+            <div id="storyArt" class="w-52 h-52 sm:w-60 sm:h-60 shrink-0 flex items-center justify-center drop-shadow-[0_0_24px_rgba(0,0,0,0.85)]"></div>
+            <div id="storySpeaker" class="text-xs font-black tracking-widest px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-amber-200 shrink-0"></div>
+            <div id="storyBox" class="w-full max-w-md h-[6.25rem] sm:h-[6.75rem] shrink-0 bg-black/65 backdrop-blur-sm px-5 py-4 rounded-2xl border border-white/15 flex items-start justify-center overflow-y-auto">
                 <p id="storyText" class="text-base sm:text-lg font-black text-white leading-relaxed text-left w-full"></p>
             </div>
         </div>
@@ -140,8 +146,8 @@
         <div id="gameScreen" class="hidden relative w-full max-w-xl h-full flex flex-col items-center justify-between py-1 sm:py-2 z-10">
             <!-- ステータスバー -->
             <div class="w-full flex items-center justify-between px-3 py-2 rounded-2xl bg-slate-900/80 border border-white/10 font-black text-xs sm:text-sm shrink-0">
-                <div>残り時間 <span id="timeDisplay" class="text-amber-300 text-base">10.0</span>s</div>
-                <div id="livesDisplay" class="text-rose-400 tracking-tight text-base">❤❤❤</div>
+                <div>残り時間 <span id="timeDisplay" class="text-amber-300 text-base tabular-nums">10.0</span>s</div>
+                <div id="livesDisplay" class="text-rose-400 text-base inline-flex items-center justify-center gap-1.5 whitespace-nowrap"></div>
             </div>
 
             <!-- 文字グリッド -->
@@ -276,6 +282,15 @@
                 </svg>
             `;
             return { ...p, svg };
+        }
+
+        function renderHearts(count) {
+            let html = '';
+            for (let i = 0; i < 3; i++) {
+                const isAlive = i < count;
+                html += `<span class="inline-flex items-center justify-center w-6 h-6 text-center leading-none">${isAlive ? '❤' : '🖤'}</span>`;
+            }
+            return html;
         }
 
         const BOSS_DEFEAT_LINES = [
@@ -431,6 +446,7 @@
         let totalTargets = 1;
         let foundTargets = 0;
         let isPlaying = false;
+        let stagePlayStart = 0;
         let timerId = null;
         let typingTimer = null;
         let sceneNextTimer = null;
@@ -451,7 +467,7 @@
             if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
         }
         function updateLivesUI() {
-            livesDisplay.textContent = '❤'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+            livesDisplay.innerHTML = renderHearts(Math.max(0, lives));
         }
         function updateDiffButtons() {
             diffBtns.forEach(btn => {
@@ -545,7 +561,7 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.dataset.fontSize = fontSizeClass;
-                btn.className = `relative rounded-xl bg-slate-800/95 md:hover:bg-slate-700 border border-white/15 flex items-center justify-center font-black text-white ${fontSizeClass} whitespace-nowrap overflow-hidden px-0.5 active:scale-95 cursor-pointer`;
+                btn.className = `relative min-h-0 rounded-xl bg-slate-800/95 md:hover:bg-slate-700 border-2 border-white/15 flex items-center justify-center font-black text-white ${fontSizeClass} leading-none whitespace-nowrap overflow-hidden px-0.5 active:scale-95 cursor-pointer`;
                 const span = document.createElement('span');
                 span.textContent = word;
                 btn.appendChild(span);
@@ -569,7 +585,9 @@
                 btn.dataset.done = '1';
                 foundTargets++;
                 sound.playCorrect();
-                btn.className = `relative rounded-xl bg-emerald-600/45 border-2 border-emerald-400 flex items-center justify-center font-black text-emerald-100 ${fs} whitespace-nowrap overflow-hidden px-0.5 opacity-75 cursor-default`;
+                const elapsedStr = ((performance.now() - stagePlayStart) / 1000).toFixed(3) + 's';
+                btn.className = `relative min-h-0 rounded-xl bg-emerald-600/45 border-2 border-emerald-400 flex items-center justify-center font-black text-emerald-100 ${fs} leading-none whitespace-nowrap overflow-hidden px-0.5 cursor-default`;
+                btn.innerHTML = `<span class="${fs} leading-none font-black text-amber-200 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] tabular-nums">${elapsedStr}</span>`;
                 showMark(true);
                 if (foundTargets >= totalTargets) {
                     clearAllTimers();
@@ -583,7 +601,7 @@
                 updateLivesUI();
                 sound.playWrong();
                 showMark(false);
-                btn.className = `relative rounded-xl bg-rose-950/75 border-2 border-rose-500 flex items-center justify-center font-black text-rose-200 ${fs} whitespace-nowrap overflow-hidden px-0.5 opacity-80 cursor-default`;
+                btn.className = `relative min-h-0 rounded-xl bg-rose-950/75 border-2 border-rose-500 flex items-center justify-center font-black text-rose-200 ${fs} leading-none whitespace-nowrap overflow-hidden px-0.5 opacity-80 cursor-default`;
                 const cross = document.createElement('span');
                 cross.textContent = '×';
                 cross.className = 'pointer-events-none absolute top-0.5 right-1 text-[10px] sm:text-xs font-black text-rose-400 leading-none';
@@ -650,6 +668,7 @@
                 buildGrid();
                 runCountdown(() => {
                     isPlaying = true;
+                    stagePlayStart = performance.now();
                     let lastSec = 6;
                     sound.setBgm(stageNum === maxStage ? 'boss' : 'play');
                     timerId = setInterval(() => {
@@ -749,50 +768,176 @@
 
         // 動画風チュートリアル
         let demoTimerIds = [];
+        let demoClockInterval = null;
         let demoLoopActive = false;
         function stopTutorialDemo() {
             demoLoopActive = false;
             demoTimerIds.forEach(id => clearTimeout(id));
             demoTimerIds = [];
+            if (demoClockInterval) {
+                clearInterval(demoClockInterval);
+                demoClockInterval = null;
+            }
         }
         function startTutorialDemo() {
             stopTutorialDemo();
             demoLoopActive = true;
             const schedule = (fn, ms) => demoTimerIds.push(setTimeout(() => { if (demoLoopActive) fn(); }, ms));
+
             const runCycle = () => {
                 if (!demoLoopActive) return;
+                const demoBox = document.getElementById('demoBox');
                 const hand = document.getElementById('demoHand');
                 const mark = document.getElementById('demoMark');
                 const caption = document.getElementById('demoCaption');
                 const demoLives = document.getElementById('demoLives');
-                const cell0 = document.getElementById('demoCell0');
-                const cell1 = document.getElementById('demoCell1');
-                demoLives.textContent = '❤❤❤';
-                mark.classList.add('hidden');
-                hand.style.transform = 'scale(1)';
-                [0,1,2,3].forEach(i => document.getElementById(`demoCell${i}`).className = 'aspect-[16/7] rounded-lg bg-slate-800 border-2 border-white/15 flex items-center justify-center text-[11px] font-black text-white whitespace-nowrap transition-all duration-200');
-                caption.innerHTML = '「<span class="text-emerald-300">しゅうちょう</span>」だけを探してタップ！';
-                hand.style.opacity = '1'; hand.style.left = '46%'; hand.style.top = '72%';
-                schedule(() => { hand.style.left = '72%'; hand.style.top = '28%'; caption.innerHTML = 'あっ！「<span class="text-emerald-300">しゅうちょう</span>」を発見！'; }, 1000);
+                const demoTimer = document.getElementById('demoTimer');
+                const demoTimerArrow = document.getElementById('demoTimerArrow');
+                const demoLivesArrow = document.getElementById('demoLivesArrow');
+                const cellWords = ['しゅうちゅう', 'しゅうちょう', 'しょうちょう', 'しょっちゅう'];
+                const cells = [0, 1, 2, 3].map(i => document.getElementById(`demoCell${i}`));
+                const baseCellCls = 'aspect-[16/7] rounded-lg bg-slate-800 border-2 border-white/15 flex items-center justify-center text-sm sm:text-base font-black text-white whitespace-nowrap overflow-hidden transition-all duration-200';
+                const wrongCellCls = 'aspect-[16/7] rounded-lg bg-rose-600/50 border-2 border-rose-400 scale-95 flex items-center justify-center text-sm sm:text-base font-black text-white whitespace-nowrap overflow-hidden transition-all duration-200';
+
+                const resetCellsAndUI = (startSeconds) => {
+                    if (demoClockInterval) clearInterval(demoClockInterval);
+                    demoBox.classList.remove('urgent-vignette');
+                    demoTimerArrow.classList.add('invisible');
+                    demoLivesArrow.classList.add('invisible');
+                    demoTimer.className = 'text-amber-300 text-sm sm:text-base';
+                    demoTimer.textContent = `⏱ ${startSeconds.toFixed(1)}s`;
+                    demoLives.innerHTML = renderHearts(3);
+                    mark.classList.add('hidden');
+                    hand.style.transform = 'scale(1)';
+                    cells.forEach((el, i) => {
+                        el.className = baseCellCls;
+                        el.textContent = cellWords[i];
+                    });
+                    const startedAt = performance.now();
+                    demoClockInterval = setInterval(() => {
+                        if (!demoLoopActive) return;
+                        const elapsed = (performance.now() - startedAt) / 1000;
+                        const rem = Math.max(0, startSeconds - elapsed);
+                        demoTimer.textContent = `⏱ ${rem.toFixed(1)}s`;
+                        if (rem <= 5.0 && startSeconds <= 3.1) {
+                            demoTimer.className = 'text-rose-500 text-sm sm:text-base animate-pulse';
+                            demoBox.classList.add('urgent-vignette');
+                        }
+                    }, 100);
+                    return startedAt;
+                };
+
+                // ===== パート1：正解デモ =====
+                let demoStart = resetCellsAndUI(10.0);
+                caption.innerHTML = '制限時間内に「<span class="text-emerald-300">しゅうちょう</span>」だけを探してタップ！';
+                hand.style.opacity = '1';
+                hand.style.left = '46%';
+                hand.style.top = '72%';
+
+                schedule(() => {
+                    hand.style.left = '72%';
+                    hand.style.top = '28%';
+                    caption.innerHTML = 'あっ！「<span class="text-emerald-300">しゅうちょう</span>」を発見！';
+                }, 1700);
+
                 schedule(() => {
                     hand.style.transform = 'scale(0.8)';
-                    cell1.className = 'aspect-[16/7] rounded-lg bg-emerald-600/50 border-2 border-emerald-400 scale-95 flex items-center justify-center text-[11px] font-black text-white whitespace-nowrap transition-all duration-200';
+                    const elapsedStr = ((performance.now() - demoStart) / 1000).toFixed(3) + 's';
+                    cells[1].className = 'relative aspect-[16/7] rounded-lg bg-emerald-600/50 border-2 border-emerald-400 scale-95 flex items-center justify-center text-sm sm:text-base font-black text-white whitespace-nowrap overflow-hidden transition-all duration-200';
+                    cells[1].innerHTML = `<span class="text-xs sm:text-sm font-black text-amber-200 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] tabular-nums">${elapsedStr}</span>`;
                     mark.textContent = '○';
                     mark.className = 'pointer-events-none absolute inset-0 flex items-center justify-center text-5xl font-black text-emerald-400 z-10 drop-shadow-[0_0_20px_rgba(0,0,0,0.9)]';
                     caption.innerHTML = '⭕ 正解！';
-                }, 1800);
-                schedule(() => { hand.style.transform = 'scale(1)'; mark.classList.add('hidden'); }, 2500);
-                schedule(() => { hand.style.left = '22%'; hand.style.top = '28%'; caption.innerHTML = '「<span class="text-rose-300">しゅうちゅう</span>」などのニセモノは…'; }, 3000);
+                }, 2900);
+
+                schedule(() => {
+                    hand.style.transform = 'scale(1)';
+                    mark.classList.add('hidden');
+                }, 4200);
+
+                // ===== パート2：最初の画面に戻して、間違い3回でライフ0ゲームオーバー =====
+                schedule(() => {
+                    resetCellsAndUI(10.0);
+                    demoLivesArrow.classList.remove('invisible');
+                    hand.style.opacity = '1';
+                    hand.style.left = '22%';
+                    hand.style.top = '28%';
+                    caption.innerHTML = 'ニセモノを押すとライフが減るぞ！';
+                }, 4700);
+
+                // 間違い1回目
                 schedule(() => {
                     hand.style.transform = 'scale(0.8)';
-                    cell0.className = 'aspect-[16/7] rounded-lg bg-rose-600/50 border-2 border-rose-400 scale-95 flex items-center justify-center text-[11px] font-black text-white whitespace-nowrap transition-all duration-200';
-                    demoLives.textContent = '❤❤🖤';
+                    cells[0].className = wrongCellCls;
+                    demoLives.innerHTML = renderHearts(2);
                     mark.textContent = '×';
                     mark.className = 'pointer-events-none absolute inset-0 flex items-center justify-center text-5xl font-black text-rose-500 z-10 drop-shadow-[0_0_20px_rgba(0,0,0,0.9)]';
-                    caption.innerHTML = '❌ 不正解！ライフが減るので注意！';
-                }, 3900);
-                schedule(() => { hand.style.transform = 'scale(1)'; mark.classList.add('hidden'); }, 4600);
-                schedule(runCycle, 5500);
+                    caption.innerHTML = '❌ 不正解！ライフが1つ減った！';
+                }, 5900);
+
+                schedule(() => {
+                    hand.style.transform = 'scale(1)';
+                    mark.classList.add('hidden');
+                    hand.style.left = '22%';
+                    hand.style.top = '72%';
+                }, 6800);
+
+                // 間違い2回目
+                schedule(() => {
+                    hand.style.transform = 'scale(0.8)';
+                    cells[2].className = wrongCellCls;
+                    demoLives.innerHTML = renderHearts(1);
+                    mark.textContent = '×';
+                    mark.className = 'pointer-events-none absolute inset-0 flex items-center justify-center text-5xl font-black text-rose-500 z-10 drop-shadow-[0_0_20px_rgba(0,0,0,0.9)]';
+                    caption.innerHTML = '❌ 2回目…あと1回でなくなる！';
+                }, 7500);
+
+                schedule(() => {
+                    hand.style.transform = 'scale(1)';
+                    mark.classList.add('hidden');
+                    hand.style.left = '72%';
+                    hand.style.top = '72%';
+                }, 8400);
+
+                // 間違い3回目 → ライフ0ゲームオーバー
+                schedule(() => {
+                    hand.style.transform = 'scale(0.8)';
+                    cells[3].className = wrongCellCls;
+                    demoLives.innerHTML = renderHearts(0);
+                    mark.textContent = '×';
+                    mark.className = 'pointer-events-none absolute inset-0 flex items-center justify-center text-5xl font-black text-rose-500 z-10 drop-shadow-[0_0_20px_rgba(0,0,0,0.9)]';
+                    caption.innerHTML = 'ライフが全部なくなると<br><span class="text-rose-400">ゲームオーバー！</span>';
+                }, 9100);
+
+                schedule(() => {
+                    hand.style.transform = 'scale(1)';
+                    mark.classList.add('hidden');
+                }, 10900);
+
+                // ===== パート3：制限時間3秒から時間切れゲームオーバー =====
+                schedule(() => {
+                    resetCellsAndUI(3.0);
+                    demoBox.classList.add('urgent-vignette');
+                    demoTimer.className = 'text-rose-500 text-sm sm:text-base animate-pulse';
+                    demoTimerArrow.classList.remove('invisible');
+                    hand.style.opacity = '0';
+                    caption.innerHTML = '残り時間が少なくなると画面が赤く点滅！';
+                }, 11500);
+
+                schedule(() => {
+                    if (demoClockInterval) {
+                        clearInterval(demoClockInterval);
+                        demoClockInterval = null;
+                    }
+                    demoTimer.textContent = '⏱ 0.0s';
+                    caption.innerHTML = '制限時間を過ぎると<br><span class="text-rose-400">ゲームオーバー！</span>';
+                }, 14500);
+
+                schedule(() => {
+                    demoBox.classList.remove('urgent-vignette');
+                    demoTimerArrow.classList.add('invisible');
+                    runCycle();
+                }, 16800);
             };
             runCycle();
         }
