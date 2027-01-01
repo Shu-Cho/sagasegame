@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>しゅうちゅうしてしゅうちょうを探せ</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -60,9 +60,16 @@
             50% { box-shadow: inset 0 0 48px 10px rgba(244, 63, 94, 0.55); }
         }
         .urgent-vignette { animation: urgentPulse 0.65s ease-in-out infinite; }
+        /* どの機種でも文字が切れないレスポンシブ文字サイズ */
+        .cell-text-2col { font-size: clamp(1rem, 4.8vw, 1.5rem); }
+        .cell-text-3col { font-size: clamp(0.82rem, 3.6vw, 1.125rem); }
+        .cell-text-4col { font-size: clamp(0.60rem, 2.75vw, 0.92rem); letter-spacing: -0.02em; }
+        /* iOS Safariのセーフエリア対応 */
+        .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+        .safe-top { padding-top: env(safe-area-inset-top); }
     </style>
 </head>
-<body class="h-[100dvh] w-screen overflow-hidden flex flex-col bg-slate-950 text-white">
+<body class="h-[100dvh] w-screen overflow-hidden flex flex-col bg-slate-950 text-white safe-top safe-bottom">
 
     <!-- ヘッダー -->
     <header class="w-full h-14 px-3 sm:px-4 bg-slate-900/90 border-b border-white/10 flex items-center justify-between shrink-0 z-30">
@@ -151,8 +158,8 @@
             </div>
 
             <!-- 文字グリッド -->
-            <div id="gridWrap" class="relative w-full flex-1 my-2 flex items-center justify-center overflow-y-auto overflow-x-hidden">
-                <div id="wordGrid" class="w-full h-full max-h-[68vh] grid gap-1.5 sm:gap-2 transition-all duration-200"></div>
+            <div id="gridWrap" class="relative w-full flex-1 min-h-0 my-2 flex items-center justify-center overflow-y-auto overflow-x-hidden">
+                <div id="wordGrid" class="w-full h-full max-h-[68dvh] grid gap-1 sm:gap-2 transition-all duration-200"></div>
                 <!-- ○×フィードバック -->
                 <div id="feedbackMark" class="pointer-events-none hidden absolute inset-0 flex items-center justify-center text-8xl font-black drop-shadow-[0_0_24px_rgba(0,0,0,0.9)] z-20"></div>
             </div>
@@ -554,14 +561,14 @@
             wordGrid.innerHTML = '';
             wordGrid.style.gridTemplateColumns = `repeat(${layout.c}, minmax(0, 1fr))`;
             wordGrid.classList.remove('opacity-0', 'scale-95');
-            const fontSizeClass = layout.c <= 2 ? 'text-lg sm:text-2xl'
-                : layout.c === 3 ? 'text-base sm:text-lg'
-                : 'text-[13px] sm:text-sm';
+            const fontSizeClass = layout.c <= 2 ? 'cell-text-2col'
+                : layout.c === 3 ? 'cell-text-3col'
+                : 'cell-text-4col';
             items.forEach((word) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.dataset.fontSize = fontSizeClass;
-                btn.className = `relative min-h-0 rounded-xl bg-slate-800/95 md:hover:bg-slate-700 border-2 border-white/15 flex items-center justify-center font-black text-white ${fontSizeClass} leading-none whitespace-nowrap overflow-hidden px-0.5 active:scale-95 cursor-pointer`;
+                btn.className = `relative min-w-0 min-h-0 rounded-xl bg-slate-800/95 md:hover:bg-slate-700 border-2 border-white/15 flex items-center justify-center font-black text-white ${fontSizeClass} leading-none whitespace-nowrap overflow-hidden px-0 active:scale-95 cursor-pointer`;
                 const span = document.createElement('span');
                 span.textContent = word;
                 btn.appendChild(span);
@@ -586,7 +593,7 @@
                 foundTargets++;
                 sound.playCorrect();
                 const elapsedStr = ((performance.now() - stagePlayStart) / 1000).toFixed(3) + 's';
-                btn.className = `relative min-h-0 rounded-xl bg-emerald-600/45 border-2 border-emerald-400 flex items-center justify-center font-black text-emerald-100 ${fs} leading-none whitespace-nowrap overflow-hidden px-0.5 cursor-default`;
+                btn.className = `relative min-w-0 min-h-0 rounded-xl bg-emerald-600/45 border-2 border-emerald-400 flex items-center justify-center font-black text-emerald-100 ${fs} leading-none whitespace-nowrap overflow-hidden px-0 cursor-default`;
                 btn.innerHTML = `<span class="${fs} leading-none font-black text-amber-200 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] tabular-nums">${elapsedStr}</span>`;
                 showMark(true);
                 if (foundTargets >= totalTargets) {
@@ -601,7 +608,7 @@
                 updateLivesUI();
                 sound.playWrong();
                 showMark(false);
-                btn.className = `relative min-h-0 rounded-xl bg-rose-950/75 border-2 border-rose-500 flex items-center justify-center font-black text-rose-200 ${fs} leading-none whitespace-nowrap overflow-hidden px-0.5 opacity-80 cursor-default`;
+                btn.className = `relative min-w-0 min-h-0 rounded-xl bg-rose-950/75 border-2 border-rose-500 flex items-center justify-center font-black text-rose-200 ${fs} leading-none whitespace-nowrap overflow-hidden px-0 opacity-80 cursor-default`;
                 const cross = document.createElement('span');
                 cross.textContent = '×';
                 cross.className = 'pointer-events-none absolute top-0.5 right-1 text-[10px] sm:text-xs font-black text-rose-400 leading-none';
@@ -660,7 +667,7 @@
                 timeLeft = 10 + (stageNum - 1) * 1;
             }
             timeDisplay.textContent = timeLeft.toFixed(1);
-            timeDisplay.className = 'text-amber-300 text-base';
+            timeDisplay.className = 'text-amber-300 text-base tabular-nums';
             mainArea.classList.remove('urgent-vignette');
 
             const begin = () => {
@@ -675,7 +682,7 @@
                         timeLeft = Math.max(0, timeLeft - 0.1);
                         timeDisplay.textContent = timeLeft.toFixed(1);
                         if (timeLeft <= 5.0 && timeLeft > 0) {
-                            timeDisplay.className = 'text-rose-500 text-lg animate-pulse';
+                            timeDisplay.className = 'text-rose-500 text-lg tabular-nums animate-pulse';
                             mainArea.classList.add('urgent-vignette');
                             const cur = Math.ceil(timeLeft);
                             if (cur < lastSec) { lastSec = cur; sound.playUrgentTick(); }
@@ -758,11 +765,14 @@
         function resetToTitle() {
             clearAllTimers();
             sound.stopBgm();
+            mainArea.classList.remove('urgent-vignette');
             resultScreen.classList.add('hidden');
             gameScreen.classList.add('hidden');
             storyScreen.classList.add('hidden');
             startScreen.classList.remove('hidden');
             modeBadge.classList.add('hidden');
+            stageBadge.textContent = '1';
+            stageBadge.className = 'px-3 py-1 rounded-full bg-indigo-600 font-black text-sm tracking-wider';
             startTutorialDemo();
         }
 
@@ -804,7 +814,7 @@
                     demoBox.classList.remove('urgent-vignette');
                     demoTimerArrow.classList.add('invisible');
                     demoLivesArrow.classList.add('invisible');
-                    demoTimer.className = 'text-amber-300 text-sm sm:text-base';
+                    demoTimer.className = 'text-amber-300 text-sm sm:text-base tabular-nums min-w-[4.6rem] text-left';
                     demoTimer.textContent = `⏱ ${startSeconds.toFixed(1)}s`;
                     demoLives.innerHTML = renderHearts(3);
                     mark.classList.add('hidden');
@@ -820,7 +830,7 @@
                         const rem = Math.max(0, startSeconds - elapsed);
                         demoTimer.textContent = `⏱ ${rem.toFixed(1)}s`;
                         if (rem <= 5.0 && startSeconds <= 3.1) {
-                            demoTimer.className = 'text-rose-500 text-sm sm:text-base animate-pulse';
+                            demoTimer.className = 'text-rose-500 text-sm sm:text-base tabular-nums min-w-[4.6rem] text-left animate-pulse';
                             demoBox.classList.add('urgent-vignette');
                         }
                     }, 100);
@@ -918,7 +928,7 @@
                 schedule(() => {
                     resetCellsAndUI(3.0);
                     demoBox.classList.add('urgent-vignette');
-                    demoTimer.className = 'text-rose-500 text-sm sm:text-base animate-pulse';
+                    demoTimer.className = 'text-rose-500 text-sm sm:text-base tabular-nums min-w-[4.6rem] text-left animate-pulse';
                     demoTimerArrow.classList.remove('invisible');
                     hand.style.opacity = '0';
                     caption.innerHTML = '残り時間が少なくなると画面が赤く点滅！';
